@@ -92,7 +92,7 @@ export const projects: Project[] = [
   {
     slug: 'apex',
     name: 'APEX',
-    kind: 'Bike dashboard',
+    kind: 'Telemetry dashboard',
     year: 2026,
     group: 'Hardware',
     repo: 'https://github.com/ajuroshan/apexdash',
