@@ -17,17 +17,17 @@ import portrait from '../assets/img/ajmal.png';
       </figure>
       <div class="body">
         <h1 class="h1">Ajmal Roshan</h1>
-        <p class="sub"><b>Engineer. Kochi. Usually on a motorcycle.</b></p>
-        <p>Hi! I write backend code, break servers, and fix them before anyone notices. Some of my code runs a university's admissions, which is terrifying every results day.</p>
-        <p>These days I build things at <a href="https://althio.ai">Althio</a>. Before that it was iOS apps at Lascade, and before that, far too many college fest websites.</p>
-        <p>Poke around. Everything opens in a window, and yes, you can drag them.</p>
+        <p class="sub"><b>Backend engineer. Kochi, India.</b></p>
+        <p>I build backend systems, mostly in Python and Django. My work includes the admissions and hostel allotment systems at CUSAT.</p>
+        <p>I currently work at <a href="https://althio.ai">Althio</a>. Before that I built iOS apps at Lascade.</p>
+        <p>Everything here opens in a window. Notes and projects are in the windows on the right.</p>
       </div>
     </div>
     <div class="welcome-foot">
-      <input type="checkbox" id="again" checked data-again /><label for="again">Show this every time (it will anyway)</label>
+      <input type="checkbox" id="again" checked data-again /><label for="again">Show this every time</label>
       <div class="btns">
         <a class="default" href="/blog/">Read my notes</a>
-        <a href="/projects/">See my stuff</a>
+        <a href="/projects/">See my work</a>
         <a href={`mailto:${site.email}`}>Say hi</a>
       </div>
     </div>
@@ -40,7 +40,7 @@ import portrait from '../assets/img/ajmal.png';
   <Window id="work" title="My Work" icon="computer" x={690} y={250} w={540} menu={['File', 'Edit', 'View', 'Help']} status={[`${projects.length} object(s)`]}>
     <div class="iconsgrid">
       {projects.map((p) => (
-        <a class="icon" href={`/projects/#${p.slug}`}><Icon name={p.group === 'University' ? 'globe' : p.group === 'Motorcycle' ? 'flag' : 'wrench'} size={32} /><span>{p.name}</span></a>
+        <a class="icon" href={`/projects/#${p.slug}`}><Icon name={p.group === 'University' ? 'globe' : p.group === 'Hardware' ? 'flag' : 'wrench'} size={32} /><span>{p.name}</span></a>
       ))}
     </div>
   </Window>

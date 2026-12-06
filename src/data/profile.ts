@@ -15,8 +15,8 @@ export const site = {
   city: 'Kochi',
   country: 'India',
   description:
-    "Ajmal Roshan's corner of the internet. Backend code, a motorcycle with too many sensors, and a few small tools that run his mornings.",
-  tagline: 'Backend code, a bike with too many sensors, and a few small tools that run my mornings.',
+    'Ajmal Roshan is a backend engineer in Kochi. He builds web systems, small automation tools and the occasional embedded project.',
+  tagline: 'Backend engineer in Kochi. Web systems, automation, and some embedded work.',
 };
 
 
@@ -26,7 +26,7 @@ export type Project = {
   name: string;
   kind: string;
   year: number;
-  group: 'University' | 'Motorcycle' | 'Tools';
+  group: 'University' | 'Hardware' | 'Tools';
   url?: string;
   repo?: string;
   summary: string;
@@ -45,8 +45,8 @@ export const projects: Project[] = [
     year: 2024,
     group: 'University',
     url: 'https://fyugp.cusat.ac.in',
-    summary: `The site ten thousand students fight with every admission season.`,
-    body: `This used to be paper forms in eight different departments. Now it's one site, and I'm the guy who gets the call when results drop and everyone logs in at the same minute.`,
+    summary: `The admissions portal for CUSAT's four-year undergraduate programmes.`,
+    body: `Replaced paper forms across eight departments with a single application flow. Around ten thousand applicants use it each season, with most of the load arriving in the hour after results are published.`,
     stack: ['Django', 'PostgreSQL', 'Docker'],
     image: admissions,
     imageAlt: 'The admissions site with the university crest and an Apply for Admission button',
@@ -58,8 +58,8 @@ export const projects: Project[] = [
     year: 2024,
     group: 'University',
     url: 'https://hostels.cusat.ac.in',
-    summary: `Decides who gets which hostel room. An algorithm does it now, not whoever reached the office first.`,
-    body: `Three thousand students, and distance from home decides who goes first. The wardens still argue, but at least they argue with the same numbers.`,
+    summary: `Allocates hostel rooms to around three thousand students.`,
+    body: `Rooms are allotted by a ranked rule set, with distance from home as the main criterion, instead of first-come at the office. Wardens see the same ranking students do.`,
     stack: ['Django', 'PostgreSQL'],
     image: hostels,
     imageAlt: 'The Central Office for University Hostels site',
@@ -71,8 +71,8 @@ export const projects: Project[] = [
     year: 2024,
     group: 'University',
     repo: 'https://github.com/ajuroshan/messy',
-    summary: `Counts every meal in the hostel mess and sends the bill at the end of the month.`,
-    body: `I built it for my own hostel. Then the other hostels wanted it too, and that's how I ended up maintaining it.`,
+    summary: `Tracks meals in the hostel mess and generates monthly bills.`,
+    body: `Started for one hostel and later adopted by others on campus. Still maintained.`,
     stack: ['Django', 'SQLite'],
   },
   {
@@ -80,10 +80,10 @@ export const projects: Project[] = [
     name: 'rideloop',
     kind: 'Telemetry logger',
     year: 2026,
-    group: 'Motorcycle',
+    group: 'Hardware',
     repo: 'https://github.com/ajuroshan/rideloop',
-    summary: `A little ESP32 strapped to my bike that logs GPS, speed and lean angle.`,
-    body: `It keeps writing to the SD card even when my phone dies, which is the whole point. And yes, I check my lean angle after every ride.`,
+    summary: `An ESP32-S3 data logger for GPS and IMU data.`,
+    body: `Logs position, speed and orientation to an SD card and streams the same data over WebSocket to a phone. Logging does not depend on the phone staying connected.`,
     stack: ['C++', 'ESP32-S3'],
     image: esp32,
     imageAlt: 'An ESP32 development board, close up',
@@ -94,10 +94,10 @@ export const projects: Project[] = [
     name: 'APEX',
     kind: 'Bike dashboard',
     year: 2026,
-    group: 'Motorcycle',
+    group: 'Hardware',
     repo: 'https://github.com/ajuroshan/apexdash',
-    summary: `Turns my phone into a dark, nerdy speedometer on the handlebars.`,
-    body: `Speed, lean angle with the session maximum on the dial, and a g-force circle. It also filters out engine buzz and reports it as a vibration number.`,
+    summary: `An Android dashboard for live telemetry from rideloop.`,
+    body: `Shows speed, orientation and a g-force plot, with session maximums. Engine vibration is filtered out of the motion data and reported separately.`,
     stack: ['Android'],
     image: apex,
     imageAlt: 'The APEX dashboard: speed dial, lean angle of 15 degrees left, and a g-force circle',
@@ -109,8 +109,8 @@ export const projects: Project[] = [
     year: 2026,
     group: 'Tools',
     repo: 'https://github.com/ajuroshan/breaktime',
-    summary: `A tiny Windows app that nags me to look away from the screen every twenty minutes.`,
-    body: `300 KB of Rust that shows me a far-away mountain so my eyes get a break. I hit Skip more often than I should.`,
+    summary: `A Windows tray app for 20-20-20 eye breaks.`,
+    body: `A 300 KB Rust binary that sits in the tray and prompts a short break every twenty minutes.`,
     stack: ['Rust'],
   },
 ];

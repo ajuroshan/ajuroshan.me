@@ -5,13 +5,13 @@ import Window from '../components/Window.astro';
 import Icon from '../components/Icon.astro';
 import { site, projects } from '../data/profile';
 
-const groups = ['University', 'Motorcycle', 'Tools'] as const;
-const gicon = (g: string) => (g === 'University' ? 'globe' : g === 'Motorcycle' ? 'flag' : 'wrench');
+const groups = ['University', 'Hardware', 'Tools'] as const;
+const gicon = (g: string) => (g === 'University' ? 'globe' : g === 'Hardware' ? 'flag' : 'wrench');
 const host = (u: string) => (u.startsWith('/') ? u : new URL(u).host);
 ---
-<Base title="Work" description={`Things ${site.name} built: the software behind a university's admissions, hostel rooms and mess bills, gadgets for his motorcycle, and a few small tools.`}>
+<Base title="Work" description={`Things ${site.name} built: the software behind a university's admissions, hostel rooms and mess bills, an embedded telemetry logger, and a few small tools.`}>
   <Window id="work" title="My Work" icon="computer" w={600} active heading menu={['File', 'Edit', 'View', 'Go', 'Help']} status={[`${projects.length} object(s)`]}>
-    <p class="body intro">Stuff I built that people (or at least I) actually use. The half-finished ones live on <a href="https://github.com/ajuroshan">GitHub</a>.</p>
+    <p class="body intro">Projects that are in use. Everything else is on <a href="https://github.com/ajuroshan">GitHub</a>.</p>
     <div class="sunken-panel">
       {groups.map((g) => (
         <div class="grp">

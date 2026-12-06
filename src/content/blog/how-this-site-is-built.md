@@ -1,33 +1,54 @@
 ---
-title: How this site is built and shipped
-description: A Windows 98 desktop made of plain HTML, a little JavaScript window manager, and deploys that are a folder swap.
+title: How this site is built and deployed
+description: Static HTML from Astro, a small window manager on top, and atomic deploys by swapping a symlink on a self-hosted server.
 date: 2026-11-07
+updated: 2026-12-06
 tags: [astro, javascript, deploys]
 ---
 
-I wanted my site to feel like the computer I grew up with: teal wallpaper, grey buttons, a Start menu. So it's a desktop.
+This site is styled as a Windows 98 desktop, but underneath it is a static site with a thin layer of JavaScript. This post covers how it's put together and how a release reaches the server.
 
-## The build
+## Build
 
-[Astro](https://astro.build) renders every page to plain HTML ahead of time. [98.css](https://jdan.github.io/98.css/) draws the bevels and title bars. The icons are 16×16 pixel maps written as text in the code and turned into SVG at build time.
+[Astro](https://astro.build) renders every page to HTML at build time. There is no server-side rendering and no client framework. [98.css](https://jdan.github.io/98.css/) provides the widget styles. Icons are 16×16 pixel maps stored as text in the source and converted to SVG during the build, so there are no icon image files to manage.
 
-## The windows
+Open Graph images are also generated at build time, one per page, using `resvg`.
 
-Every page is a real page, so search engines and people without JavaScript get normal HTML. With JavaScript, clicking a link fetches that page and pulls its window onto your desktop instead of navigating. The URL still changes, so links and the back button work. On phones it just uses normal pages, because dragging windows with your thumb is nobody's idea of fun.
+## Windows without a single-page app
 
-Minesweeper and the MS-DOS Prompt are custom elements, so they keep working no matter which page their window was pulled from. No analytics, no cookies.
+Each window is a normal page with its own URL. Without JavaScript, links navigate as usual, which keeps the site readable for search engines and screen readers.
+
+With JavaScript enabled, a click on an internal link is intercepted. The script fetches the target page, extracts its window element, and adds it to the current desktop. It then calls `history.pushState`, so the URL, the back button and shared links all behave normally.
+
+Interactive apps (Minesweeper, the MS-DOS prompt, Paint) are custom elements. They initialise themselves when inserted into the DOM, so they work regardless of which page they were loaded from.
+
+On small screens the window manager is disabled and pages load normally.
+
+The site has no analytics scripts and sets no cookies. The visitor counter is computed on the server from nginx logs.
+
+## Releases
+
+Production only changes when a version tag is pushed. Pushes to `main` and pull requests run a build check and nothing else.
+
+```bash
+npm run release:patch   # bumps package.json, tags, pushes
+```
+
+The tag triggers a GitHub Actions workflow that checks the tag matches `package.json`, builds the site, and attaches the build as a tarball to a GitHub Release.
 
 ## Deploys
 
-A release is a folder. Deploying copies the new build into a fresh folder and points a symlink at it:
+The deploy step copies the build to the server with `rsync` into a new directory under `releases/`. Unchanged files are hard-linked to the previous release with `--link-dest`, so each release costs little extra disk. `current` is a symlink to the active release, and switching it is two commands:
 
 ```bash
-rsync -az --delete --link-dest="$ROOT/current/" dist/ "$HOST:$ROOT/releases/$REL/"
-ssh "$HOST" "ln -sfn $ROOT/releases/$REL $ROOT/current.tmp && mv -Tf $ROOT/current.tmp $ROOT/current"
+ln -sfn "$ROOT/releases/$REL" "$ROOT/current.tmp"
+mv -Tf "$ROOT/current.tmp" "$ROOT/current"
 ```
 
-Swapping a symlink with `mv -T` is a single rename, so nobody ever sees a half-uploaded site. Rolling back means pointing the link at the previous folder.
+`mv -T` performs a single `rename()` system call, which is atomic, so no request ever sees a half-copied release. Rolling back is the same operation pointed at the previous directory.
 
-## Why not Vercel?
+nginx serves `current`, and Cloudflare sits in front of it through a tunnel. After the switch, the workflow fetches the homepage and checks that the new version number is on it.
 
-Vercel would be easier. But I like knowing where every byte comes from, and it's more fun this way.
+## Why self-host
+
+A managed platform would take less setup. I self-host because the server already runs my other tools, and keeping the site there means I understand every step between a commit and a response.

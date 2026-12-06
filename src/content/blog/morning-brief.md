@@ -1,45 +1,47 @@
 ---
-title: A script texts me my day at 7 am
-description: A small Python script reads my calendar, mail, WhatsApp and habits, and sends one Telegram message. The third version is the first one I actually read.
+title: Building a morning brief I actually read
+description: A Python script that summarises my calendar, email, messages and habits into one Telegram message each morning, and what three versions taught me about keeping it short.
 date: 2026-11-06
+updated: 2026-12-06
 tags: [python, telegram, llm, automation]
 ---
 
-Every morning at 7 my phone buzzes with one Telegram message: what's on today, who I owe a reply, which emails actually need me, and whether I skipped the gym yesterday. A small script writes it. It took three tries to make it something I read instead of swipe away.
+Each morning at 7 a script sends me a single Telegram message covering the day: calendar events, emails that need action, messages waiting on a reply, and habit status. It took three versions to get from something I skipped to something I read.
 
-## Version one: everything
+## Version 1: include everything
 
-The first version dumped it all in. Every calendar event, every unread email, every WhatsApp group, GitHub activity, habits, a quote. It was technically complete and practically useless. I'd see a wall of text and close it.
+The first version collected every calendar event, unread email, WhatsApp group, GitHub notification and habit, and sent all of it. It was complete, and it was too long to be useful. I stopped reading it within a week.
 
-## Version two: smarter, still too much
+## Version 2: let a model prioritise
 
-So I gave the facts to a model and asked it to pick the three things that matter today, and to sort email into "needs you" and "just so you know". Better. But on a phone the message was still long and crowded, and I still had to scroll to find the point.
+The second version passed the collected data to a language model and asked for the three most important items of the day, plus a split of email into "needs action" and "for information". The prioritisation helped, but the message was still too long to read on a phone without scrolling.
 
-## Version three: say less
+## Version 3: shorter by default
 
-The current one has a short top section and hides the rest:
+The current version puts only the essentials at the top:
 
-- **Top 3**, picked by the model
-- **Today**: only real calendar events, with times
-- **Reply to**: WhatsApp chats waiting on me
-- **Needs you**: the emails that need an action
-- everything else (free time, groups, PRs, yesterday, tomorrow) folded into one collapsed block
+- **Top 3**: chosen by the model
+- **Today**: calendar events with times
+- **Reply to**: conversations waiting on me
+- **Needs you**: emails that require action
 
-Telegram's HTML mode has `<blockquote expandable>`, which shows two lines and expands on tap. That one tag did more for readability than any prompt change.
+Everything else (free blocks, group chats, pull requests, yesterday's summary, tomorrow's preview) goes in one collapsed section. Telegram's HTML mode supports `<blockquote expandable>`, which shows two lines and expands on tap. That change improved readability more than any prompt revision.
 
-## The day it said nothing
+## An empty brief after a model upgrade
 
-The morning after I switched to a newer model, the brief arrived with headings and nothing under them. No error anywhere. The answer was just an empty string.
+After switching to a newer model, one morning's brief arrived with section headings and no content. The API returned a successful response with an empty string.
 
-The usage numbers explained it: I had capped the reply at 900 tokens, and the new model reasons before answering, out of the same budget. It reasoned for all 900 and never got to the answer. The fix was two settings:
+The usage data showed the cause. I had set `max_tokens` to 900. The new model is a reasoning model, and its reasoning tokens count against the same limit. It used the entire budget reasoning and had nothing left for the answer.
+
+The fix was to raise the limit and lower the reasoning effort:
 
 ```python
 "max_tokens": 6000,
 "reasoning": {"effort": "low"},
 ```
 
-Lesson learned: when you change models, read the token usage on the first reply, not just whether it returned 200.
+The takeaway: after changing models, check token usage on the first responses, not only the status code.
 
-## What it's made of
+## Stack
 
-Python with no framework, my calendar and inbox, my habit tracker, and a model to do the picking. About 400 lines, most of them formatting.
+About 400 lines of Python with no framework, most of it formatting. It reads from my calendar, inbox, WhatsApp and habit tracker, and runs on a schedule on the same server as this site.

@@ -88,7 +88,7 @@ Up/Down for history, Tab to complete. There may be a few others.`),
       time: () => this.text(`Current time is ${new Date().toLocaleTimeString('en-GB')}`),
       whoami: () => this.print(`ajmal\\roshan
 
-Engineer in Kochi. Builds things at Althio. Wrote the software a university runs its admissions on, and a dashboard for his motorcycle. Thinks Minesweeper on Expert is a personality.`),
+Backend engineer in Kochi. Works at Althio. Built the admissions and hostel allotment systems at CUSAT.`),
       contact: () => this.print(`Email   ${this.link('mailto:' + this.fs.email, this.fs.email)}
 GitHub  ${this.link('https://github.com/' + this.fs.github, 'github.com/' + this.fs.github)}`),
       echo: (a) => this.text(a.join(' ')),
