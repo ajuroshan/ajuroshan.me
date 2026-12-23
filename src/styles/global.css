@@ -45,8 +45,10 @@ a:visited { color: #000080; }
 .title-bar-text { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .title-bar-text span { overflow: hidden; text-overflow: ellipsis; }
 .title-bar-controls { flex: none; }
-.menubar { list-style: none; margin: 0; padding: 2px 0; display: flex; gap: 2px; font-family: var(--ui); font-size: 11px; -webkit-font-smoothing: none; flex: none; }
-.menubar li { padding: 2px 6px; color: #222; }
+.menubar { padding: 2px 0; display: flex; gap: 2px; font-family: var(--ui); font-size: 11px; -webkit-font-smoothing: none; flex: none; }
+.menubar button { min-width: 0; min-height: 0; height: auto; padding: 2px 6px; background: none; box-shadow: none; color: #000; font: inherit; }
+.menubar button:hover { box-shadow: inset -1px -1px grey, inset 1px 1px #fff; }
+.menubar button:active, .menubar button[aria-expanded="true"] { box-shadow: inset -1px -1px #fff, inset 1px 1px grey; }
 .window-body { margin: 8px; flex: 1 1 auto; min-height: 0; overflow: auto; }
 .status-bar { font-family: var(--ui); font-size: 11px; -webkit-font-smoothing: none; flex: none; }
 .status-bar-field { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -87,7 +89,7 @@ body.dragging { user-select: none; }
 .startmenu li.sep { height: 2px; margin: 3px 2px; box-shadow: inset 0 1px #808080, inset 0 2px #fff; }
 
 /* ---------- content inside windows ---------- */
-.body, .desc { font-family: var(--text); -webkit-font-smoothing: auto; font-size: 13px; line-height: 1.55; }
+.body, .desc { font-family: var(--text); -webkit-font-smoothing: auto; font-size: 14px; line-height: 1.55; }
 .body p + p, .body ul + p, .body p + ul { margin-top: 0.8em; }
 .body ul { padding-left: 1.4em; margin: 0; }
 .body b, .body strong { font-weight: 700; }
@@ -122,16 +124,20 @@ table.list td.nowrap { white-space: nowrap; }
 .btns a:active, .btns button:active { box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px grey; }
 .btns .default { box-shadow: inset -2px -2px #0a0a0a, inset 1px 1px #0a0a0a, inset 2px 2px #fff, inset -3px -3px grey, inset 3px 3px #dfdfdf; }
 
-.iconsgrid { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 10px 4px; padding: 8px; background: #fff; }
-.iconsgrid .icon { color: #000; width: 92px; }
-.iconsgrid .icon span { text-shadow: none; background: none; }
-.iconsgrid .icon:hover span, .iconsgrid .icon:focus span { color: #fff; }
-.iconsgrid .icon svg { filter: none; }
-
 /* ---------- phones ---------- */
 @media (max-width: 700px) {
   .icons { grid-template-columns: repeat(4, 1fr); }
   .icon { width: auto; }
+  /* what the visitor came for goes first: Welcome on the home page, the open window elsewhere; then icons */
+  .desktop { display: flex; flex-direction: column; }
+  .desktop > * { flex: none; }
+  .desktop > .win { width: 100%; }
+  .desktop > .icons { order: 1; margin-top: 4px; }
+  .desktop > .hits { order: 2; align-self: center; }
+  .desktop--home > .win { order: 1; }
+  .desktop--home > #welcome { order: 0; }
+  .menubar button { padding: 6px 10px; }
+  .ctx a, .ctx button { padding: 10px 20px; }
   .tasks button { width: 34px; padding: 0 8px; justify-content: center; }
   .tasks button span { display: none; }
   .tray .only-wide { display: none; }
@@ -142,7 +148,7 @@ table.list td.nowrap { white-space: nowrap; }
 /* focus rings on title-bar buttons (98.css removes them) */
 .title-bar-controls button:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
 /* without JavaScript, hide controls that cannot work */
-html:not(.js) .start, html:not(.js) .title-bar-controls, html:not(.js) .tray time, html:not(.js) .tray svg { visibility: hidden; }
+html:not(.js) .start, html:not(.js) .title-bar-controls, html:not(.js) .menubar, html:not(.js) .tray time, html:not(.js) .tray svg { visibility: hidden; }
 /* bigger touch areas, same look */
 @media (pointer: coarse) {
   .title-bar-controls button, .meta a, .tasks button { position: relative; }
@@ -248,8 +254,7 @@ paint-app { display: block; font-family: var(--ui); -webkit-font-smoothing: none
 @media (min-width: 701px) {
   .win.max .window-body { display: flex; flex-direction: column; }
   /* list and icon panes fill the window, like a folder does */
-  .win.max .window-body > .sunken-panel, .win.max .window-body > .iconsgrid { flex: 1 1 auto; background: #fff; }
-  .win.max .iconsgrid { align-content: start; }
+  .win.max .window-body > .sunken-panel { flex: 1 1 auto; background: #fff; }
 
   /* Welcome: a bigger card in the middle */
   .win.max .welcome { width: 100%; max-width: 900px; margin: auto auto 0; grid-template-columns: 200px 1fr; gap: 28px; }

@@ -5,7 +5,8 @@ interface Props {
   title: string;
   icon?: string;
   x?: number; y?: number; w?: number;
-  menu?: string[];
+  under?: string;      // id of the window this one is stacked below when the desktop is first laid out
+  menu?: ('File' | 'Edit' | 'View' | 'Go' | 'Help')[]; // what each one does: src/scripts/menus.ts
   status?: string[];
   active?: boolean;
   heading?: boolean;   // render the title as the page's h1
@@ -15,11 +16,11 @@ interface Props {
   plain?: boolean;     // title is decoration, not a heading (the content has its own)
   fit?: boolean;       // size the window to its content
 }
-const { id, title, icon, x, y, w = 520, menu, status, active = false, heading = false, class: cls, task = true, deferred = false, plain = false, fit = false } = Astro.props;
+const { id, title, icon, x, y, under, w = 520, menu, status, active = false, heading = false, class: cls, task = true, deferred = false, plain = false, fit = false } = Astro.props;
 const style = [`--w:${w}px`, x !== undefined && `--x:${x}px`, y !== undefined && `--y:${y}px`].filter(Boolean).join(';');
 const page = Astro.url.pathname;
 ---
-<section class:list={['win', cls, { active, fit }]} id={id} data-win style={style} aria-labelledby={`${id}-t`} data-title={title} data-page={page} data-task={task ? '1' : '0'} data-deferred={deferred ? '' : undefined}>
+<section class:list={['win', cls, { active, fit }]} id={id} data-win style={style} aria-labelledby={`${id}-t`} data-title={title} data-page={page} data-under={under} data-task={task ? '1' : '0'} data-deferred={deferred ? '' : undefined}>
   <div class="window">
     <div class="title-bar" data-drag>
       {plain
@@ -33,7 +34,7 @@ const page = Astro.url.pathname;
         <button aria-label="Close" data-close type="button"></button>
       </div>
     </div>
-    {menu && <ul class="menubar" aria-hidden="true">{menu.map((m) => <li><u>{m[0]}</u>{m.slice(1)}</li>)}</ul>}
+    {menu && <div class="menubar" role="group" aria-label={`${title} menus`}>{menu.map((m) => <button type="button" data-menu={m} aria-haspopup="menu" aria-expanded="false"><u>{m[0]}</u>{m.slice(1)}</button>)}</div>}
     <div class="window-body"><slot /></div>
     {status && <div class="status-bar">{status.map((s) => <p class="status-bar-field">{s}</p>)}</div>}
   </div>

@@ -79,6 +79,7 @@ const menu = [
       import '../scripts/dos';
       import '../scripts/paint';
       import { initDeskMenu } from '../scripts/desk';
+      import { initMenus } from '../scripts/menus';
       import { initScreensaver } from '../scripts/pipes';
       initScreensaver();
       // A small window manager. Every internal link opens a window on this desktop instead of loading a page:
@@ -202,6 +203,8 @@ const menu = [
         doc.querySelectorAll('head style').forEach((s) => { if (!texts.has(s.textContent)) document.head.appendChild(s.cloneNode(true)); });
       }
 
+      initMenus(desk, { minimize, close, toggleMax: (w) => setMax(w, !w.classList.contains('max')) });
+
       const cache = new Map<string, Promise<Document>>();
       const load = (path: string) => {
         if (!cache.has(path)) cache.set(path, fetch(path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((t) => new DOMParser().parseFromString(t, 'text/html')));
@@ -274,7 +277,18 @@ const menu = [
       const hashWin = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (hashWin && hashWin.matches('[data-win]')) open(hashWin, true);
       else { const first = wins().find((w) => w.classList.contains('active')) ?? wins().find(visible); if (first) focus(first); }
-      addEventListener('resize', () => wins().filter(visible).forEach(place));
+      // Stack windows with data-under below their neighbour by its real height, so gaps stay even whatever the content.
+      function tidy() {
+        if (phone() || desk.clientWidth < 1180) return;
+        for (const w of wins()) {
+          const above = w.dataset.under ? document.getElementById(w.dataset.under) : null;
+          if (!above || above.dataset.moved || w.dataset.moved || !visible(above) || !visible(w)) continue;
+          w.style.setProperty('--y', `${Math.min(above.offsetTop + above.offsetHeight + 12, desk.clientHeight - 140)}px`);
+        }
+      }
+      tidy();
+      document.fonts?.ready.then(tidy); // the pixel font changes heights when it arrives
+      addEventListener('resize', () => { wins().filter(visible).forEach(place); tidy(); });
       // a same-page link to a window (phones use real links, so this is how they open project sheets)
       addEventListener('hashchange', () => {
         const w = document.getElementById(decodeURIComponent(location.hash.slice(1)));

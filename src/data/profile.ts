@@ -20,7 +20,6 @@ export const site = {
 };
 
 
-
 export type Project = {
   slug: string;
   name: string;
@@ -36,6 +35,8 @@ export type Project = {
   imageAlt?: string;
   imageCredit?: string;
 };
+
+export const groupIcon = (g: Project['group']) => (g === 'University' ? 'globe' : g === 'Hardware' ? 'flag' : 'wrench');
 
 export const projects: Project[] = [
   {

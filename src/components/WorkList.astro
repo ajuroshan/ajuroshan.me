@@ -1,0 +1,37 @@
+---
+// Projects as a folder in thumbnail view: picture, name, what it is. Used on the desktop and on /projects/.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { groupIcon, type Project } from '../data/profile';
+interface Props { items: Project[]; stack?: boolean }
+const { items, stack = false } = Astro.props;
+---
+<ul class="work">
+  {items.map((p) => (
+    <li>
+      <a href={`/projects/#${p.slug}`}>
+        <span class="thumb">
+          {p.image
+            ? <Image src={p.image} width={144} height={108} fit="cover" position="top" alt="" loading="lazy" decoding="async" />
+            : <Icon name={groupIcon(p.group)} size={32} />}
+        </span>
+        <span class="txt">
+          <b>{p.name}</b>
+          <span>{p.summary}</span>
+          {stack && <span class="ui">{p.stack.join(', ')} · {p.year}</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .work { list-style: none; margin: 0; padding: 4px; background: #fff; }
+  a { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; padding: 5px 6px; color: #000; text-decoration: none; font-family: var(--text); font-size: 13px; line-height: 1.4; -webkit-font-smoothing: auto; }
+  .thumb { width: 72px; height: 54px; padding: 1px; display: grid; place-items: center; background: silver; box-shadow: inset -1px -1px #fff, inset 1px 1px grey; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .txt, .txt > * { display: block; }
+  .txt .ui { margin-top: 2px; color: #444; }
+  a:hover, a:focus-visible { background: var(--navy); color: #fff; outline: 1px dotted #fff; outline-offset: -2px; }
+  a:hover .ui, a:focus-visible .ui { color: #fff; }
+</style>
