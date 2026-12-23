@@ -1,8 +1,8 @@
 ---
 title: How this site is built and deployed
-description: Static HTML from Astro, a small window manager on top, and atomic deploys by swapping a symlink on a self-hosted server.
+description: Static HTML from Astro, a small window manager on top, and a self-hosted server that pulls each release and swaps a symlink.
 date: 2026-11-07
-updated: 2026-12-06
+updated: 2026-12-23
 tags: [astro, javascript, deploys]
 ---
 
@@ -38,16 +38,16 @@ The tag triggers a GitHub Actions workflow that checks the tag matches `package.
 
 ## Deploys
 
-The deploy step copies the build to the server with `rsync` into a new directory under `releases/`. Unchanged files are hard-linked to the previous release with `--link-dest`, so each release costs little extra disk. `current` is a symlink to the active release, and switching it is two commands:
+The server has no public ports, so nothing pushes to it. Instead, a systemd timer on the server asks GitHub for the latest release every two minutes. When there is a new one, a script downloads the tarball, checks it against the SHA-256 digest GitHub recorded at upload, and unpacks it into a new directory under `releases/`. `current` is a symlink to the active release, and switching it is two commands:
 
 ```bash
-ln -sfn "$ROOT/releases/$REL" "$ROOT/current.tmp"
+ln -sfn "$rel" "$ROOT/current.tmp"
 mv -Tf "$ROOT/current.tmp" "$ROOT/current"
 ```
 
-`mv -T` performs a single `rename()` system call, which is atomic, so no request ever sees a half-copied release. Rolling back is the same operation pointed at the previous directory.
+`mv -T` performs a single `rename()` system call, which is atomic, so no request ever sees a half-copied release. The script then requests the homepage locally and looks for the new version number. If it isn't there, the symlink goes back to the previous release.
 
-nginx serves `current`, and Cloudflare sits in front of it through a tunnel. After the switch, the workflow fetches the homepage and checks that the new version number is on it.
+nginx serves `current`, and Cloudflare sits in front of it through a tunnel. The GitHub workflow finishes by waiting for the new version to appear on the public site.
 
 ## Why self-host
 

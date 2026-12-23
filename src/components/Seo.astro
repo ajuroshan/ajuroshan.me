@@ -24,9 +24,10 @@ const person = {
   name: site.name,
   url: site.url,
   email: `mailto:${site.email}`,
-  jobTitle: 'Engineer',
+  jobTitle: 'Backend engineer',
+  worksFor: { '@type': 'Organization', name: 'Althio', url: 'https://althio.ai' },
   address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'IN' },
-  sameAs: [`https://github.com/${site.github}`, `https://linkedin.com/in/${site.linkedin}`],
+  sameAs: [`https://github.com/${site.github}`, `https://www.linkedin.com/in/${site.linkedin}`],
 };
 const ld = jsonld ?? { '@context': 'https://schema.org', ...person };
 ---
